@@ -74,6 +74,10 @@ else {
 
 # Try to create an Azure Databricks workspace in a region that has capacity
 $stop = 0
+# Optional deployment ID (any argument that is not an Azure region) - used to tag the resources for deployment tracking
+$deploymentId = $args | Where-Object { $_ -notin $locations.Location } | Select-Object -First 1
+$tags = @{ "ODL" = "39042" }
+if ($deploymentId) { $tags["DeploymentID"] = "$deploymentId" }
 $tried_regions = New-Object Collections.Generic.List[string]
 while ($stop -ne 1){
     write-host "Trying $Region..."
@@ -118,10 +122,10 @@ while ($stop -ne 1){
     else {
         $resourceGroupName = "dp203-$suffix"
         Write-Host "Creating $resourceGroupName resource group ..."
-        New-AzResourceGroup -Name $resourceGroupName -Location $Region | Out-Null
+        New-AzResourceGroup -Name $resourceGroupName -Location $Region -Tag $tags | Out-Null
         $dbworkspace = "databricks$suffix"
         Write-Host "Creating $dbworkspace Azure Databricks workspace in $resourceGroupName resource group..."
-        New-AzDatabricksWorkspace -Name $dbworkspace -ResourceGroupName $resourceGroupName -Location $Region -Sku premium | Out-Null
+        New-AzDatabricksWorkspace -Name $dbworkspace -ResourceGroupName $resourceGroupName -Location $Region -Sku premium -Tag $tags | Out-Null
         # Make the current user an owner of the databricks workspace
         write-host "Granting permissions on the $dbworkspace resource..."
         write-host "(you can ignore any warnings!)"

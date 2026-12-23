@@ -71,7 +71,7 @@ In this task, you'll use a script to provision a new Azure Databricks workspace.
 
     ```
     cd dp-203-azure-data-engineer/Allfiles/labs/23
-    ./setup.ps1
+    ./setup.ps1 <inject key="DeploymentID" enableCopy="false"/>
     ```
 
     ![](./images/data-brick-gt-lab1-ex1-g8.png)
